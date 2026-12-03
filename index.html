@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manojshyaam C J — Portfolio</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#070708;--paper:#ECECE7;--muted:#8a8a91;--muted-2:#5b5b61;
+  --line:rgba(236,236,231,.10);--line-2:rgba(236,236,231,.18);--volt:#bf73ff;
+  --ease:cubic-bezier(.2,.75,.2,1);--pad:clamp(20px,5vw,64px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--ink);color:var(--paper);font-family:"Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.5;overflow-x:hidden}
+::selection{background:var(--volt);color:#0a0a0a}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.wrap{max-width:1360px;margin:0 auto;padding:0 var(--pad)}
+.mono{font-family:"IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.2em;font-size:.68rem;color:var(--muted)}
+.disp{font-family:"Space Grotesk",sans-serif;letter-spacing:-.03em;line-height:1.02;font-weight:500}
+.lo{color:var(--muted-2)}
+.v{color:var(--volt)}
+
+/* ---------- nav + progress ---------- */
+#prog{position:fixed;top:0;left:0;height:2px;width:100%;background:var(--volt);transform-origin:left;transform:scaleX(0);z-index:120}
+nav{position:fixed;top:0;left:0;width:100%;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:16px var(--pad);background:rgba(7,7,8,.5);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid transparent;transition:border-color .4s,background .4s}
+nav.scrolled{border-bottom-color:var(--line);background:rgba(7,7,8,.82)}
+nav .brand{display:flex;align-items:center;gap:10px;font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:1rem}
+nav .brand i{font-style:normal;width:26px;height:26px;border-radius:7px;background:var(--paper);color:var(--ink);display:grid;place-items:center;font-size:.66rem;letter-spacing:-.02em}
+nav ul{list-style:none;display:flex;gap:clamp(14px,2.4vw,28px)}
+nav ul a{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);transition:color .3s;position:relative;padding:4px 0}
+nav ul a::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:1px;background:var(--volt);transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease)}
+nav ul a:hover,nav ul a.on{color:var(--paper)}
+nav ul a.on::after,nav ul a:hover::after{transform:scaleX(1)}
+#where{position:fixed;left:var(--pad);bottom:22px;z-index:90;display:flex;align-items:center;gap:10px;opacity:0;transition:opacity .5s}
+#where.show{opacity:1}
+#where i{width:22px;height:1px;background:var(--volt)}
+
+/* ---------- hero ---------- */
+.hero{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:150px var(--pad) 90px;position:relative}
+.hero .eyebrow{margin-bottom:30px}
+.hero h1{font-size:clamp(2.6rem,7.4vw,6.4rem);max-width:15ch}
+.hero h1 .ln{display:block;overflow:hidden;padding-bottom:.06em}
+.hero h1 .ln>span{display:inline-block;transform:translateY(110%);transition:transform 1.2s var(--ease)}
+.hero h1 .ln:nth-child(2)>span{transition-delay:.12s}
+body.live .hero h1 .ln>span{transform:none}
+.hero p.lead{font-size:clamp(1.05rem,2vw,1.3rem);color:var(--muted);max-width:46ch;margin:30px auto 40px;line-height:1.55}
+.wave{width:min(560px,82vw);height:70px;opacity:.95}
+.wave path,.thin-wave path{fill:none;stroke:var(--volt);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.scrollcue{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px}
+.scrollcue i{width:1px;height:40px;background:linear-gradient(var(--volt),transparent);animation:drip 2s ease-in-out infinite;transform-origin:top}
+@keyframes drip{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+
+/* ---------- stats ---------- */
+.strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.strip .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+.cell{padding:38px 8px;text-align:center;border-right:1px solid var(--line)}
+.cell:last-child{border-right:none}
+.cell .n{font-family:"Space Grotesk",sans-serif;font-weight:500;font-size:clamp(1.7rem,3.2vw,2.5rem);letter-spacing:-.02em;margin-bottom:8px}
+.cell .n em{color:var(--volt);font-style:normal}
+
+/* ---------- chapter openers ---------- */
+.chap{min-height:92vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:120px var(--pad);border-top:1px solid var(--line);position:relative;overflow:hidden}
+.chap .num{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:clamp(9rem,30vw,22rem);line-height:.8;color:transparent;-webkit-text-stroke:1px rgba(236,236,231,.08);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;user-select:none}
+.chap .mono{margin-bottom:24px;position:relative}
+.chap h2{font-size:clamp(2.4rem,6.6vw,5.6rem);max-width:16ch;position:relative}
+.split .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em}
+.split .w>span{display:inline-block;transform:translateY(105%);transition:transform 1s var(--ease)}
+.in .split .w>span,.split.in .w>span{transform:none}
+.chap p{color:var(--muted);font-size:clamp(1rem,1.6vw,1.2rem);margin-top:26px;max-width:44ch;position:relative}
+.thin-wave{width:140px;height:26px;margin:0 auto 34px;position:relative}
+
+/* ---------- slides: one thing per screen, images shown whole ---------- */
+.slide{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(30px,5vw,80px);align-items:center;padding:clamp(70px,10vh,120px) 0}
+.slide.flip{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+.slide.flip .shot{order:2}
+.slide.full{grid-template-columns:1fr;gap:clamp(26px,3vw,40px);align-content:center}
+.shot{display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transform:translateY(40px) scale(.97);transition:opacity 1.1s var(--ease),transform 1.3s var(--ease)}
+.slide.in .shot{opacity:1;transform:none}
+.shot img,.frame{border-radius:14px;border:1px solid var(--line-2);background:#0d0d10}
+.shot>img{width:auto;height:auto;max-width:100%;max-height:80vh;cursor:zoom-in}
+.shot figcaption{margin-top:14px;text-align:center}
+.pair{display:flex;gap:14px;align-items:flex-end;width:100%;justify-content:center}
+.pair>div{min-width:0}
+.pair img{width:100%;height:auto;cursor:zoom-in}
+.frame{width:100%;height:min(76vh,700px);position:relative;overflow:hidden}
+.paper{background:#fff;border-radius:14px;padding:clamp(18px,3vw,44px);width:100%;display:flex;justify-content:center}
+.paper img{border:none;border-radius:0;background:#fff;max-height:58vh;width:auto;max-width:100%;cursor:zoom-in}
+.txt>*{opacity:0;transform:translateY(24px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.slide.in .txt>*{opacity:1;transform:none}
+.slide.in .txt>*:nth-child(2){transition-delay:.12s}
+.slide.in .txt>*:nth-child(3){transition-delay:.24s}
+.slide.in .txt>*:nth-child(4){transition-delay:.36s}
+.slide.in .txt>*:nth-child(5){transition-delay:.48s}
+.txt .kicker{display:block;margin-bottom:16px}
+.txt h3{font-family:"Space Grotesk",sans-serif;font-weight:500;letter-spacing:-.03em;font-size:clamp(1.9rem,3.4vw,3.1rem);line-height:1.04;margin-bottom:20px}
+.txt p{color:var(--muted);font-size:clamp(1rem,1.5vw,1.15rem);line-height:1.6;max-width:44ch}
+.slide.full .txt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 60px;align-items:end}
+.slide.full .txt h3{margin-bottom:0}
+.slide.full .txt .kicker{grid-column:1/-1;margin-bottom:0}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.tags span{font-family:"IBM Plex Mono",monospace;font-size:.62rem;text-transform:uppercase;letter-spacing:.12em;border:1px solid var(--line-2);border-radius:30px;padding:6px 13px}
+.logo-pill{display:inline-flex;background:#fff;border-radius:12px;padding:12px 18px;margin-bottom:22px}
+.logo-pill img{height:clamp(30px,3.4vw,42px);width:auto}
+
+/* confidential */
+.secret{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;background:repeating-linear-gradient(135deg,#0c0c0f 0 14px,#101014 14px 28px)}
+.secret svg{width:54px;height:54px;stroke:var(--volt);fill:none;stroke-width:1.5}
+.secret b{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:clamp(1.4rem,2.6vw,2rem);letter-spacing:.32em;text-transform:uppercase;padding-left:.32em}
+.secret .mono{max-width:30ch;line-height:1.7;letter-spacing:.14em}
+.secret .scan{position:absolute;left:0;right:0;height:120px;background:linear-gradient(transparent,rgba(191,115,255,.13),transparent);animation:scan 3.6s linear infinite}
+@keyframes scan{from{top:-120px}to{top:100%}}
+.secret .rec{position:absolute;bottom:16px;left:16px;display:flex;gap:8px;align-items:center}
+.secret .rec i{width:7px;height:7px;border-radius:50%;background:#ff4d4d;animation:blink 1.2s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* thesis live card */
+.thesis{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:30px;padding:clamp(24px,4vw,50px);background:linear-gradient(160deg,#101013,#08080a)}
+.fps{font-family:"Space Grotesk",sans-serif;font-weight:500;font-size:clamp(3.2rem,7vw,7rem);letter-spacing:-.05em;line-height:.9;white-space:nowrap}
+.fps small{font-size:.28em;color:var(--muted);letter-spacing:0;margin-left:.2em}
+.fps .arrow{color:var(--muted-2);margin:0 .12em}
+.experts{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.ex{font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;padding:10px 16px;border:1px solid var(--line-2);border-radius:10px;color:var(--muted-2);transition:all .35s ease}
+.ex.on{color:#0a0a0a;background:var(--volt);border-color:var(--volt);box-shadow:0 0 30px rgba(191,115,255,.35)}
+.orch{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;text-align:center}
+.orch b{color:var(--paper);font-weight:500}
+
+/* hackathon wall */
+.wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:clamp(20px,4vh,40px) 0 clamp(40px,8vh,80px)}
+.tile{background:var(--ink);padding:clamp(22px,2.6vw,34px);min-height:300px;display:flex;flex-direction:column;gap:14px;position:relative;transition:background .4s}
+.tile:hover{background:#0f0f12}
+.tile::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--volt);transition:width .5s var(--ease)}
+.tile:hover::after{width:100%}
+.tile .org{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:clamp(1.5rem,2.3vw,2rem);letter-spacing:-.03em;line-height:1}
+.tile .org small{display:block;font-weight:500;font-size:.5em;color:var(--muted);letter-spacing:0;margin-top:8px;line-height:1.3}
+.tile .res{font-family:"Space Grotesk",sans-serif;font-size:1.05rem;color:var(--volt);margin-top:auto}
+.tile p{color:var(--muted);font-size:.95rem;line-height:1.5}
+
+/* novel idea statement */
+.idea{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:120px var(--pad);border-top:1px solid var(--line);position:relative;overflow:hidden}
+.idea .glow{position:absolute;width:70vmin;height:70vmin;border-radius:50%;background:radial-gradient(circle,rgba(191,115,255,.18),transparent 65%);opacity:0;transform:scale(.6);transition:opacity 2s ease,transform 2.4s var(--ease)}
+.idea.in .glow{opacity:1;transform:none}
+.idea .l1{font-family:"Space Grotesk",sans-serif;font-size:clamp(1.3rem,2.6vw,2rem);color:var(--muted);max-width:30ch;line-height:1.3;position:relative}
+.idea h2{font-size:clamp(3rem,9vw,8rem);margin-top:30px;position:relative;line-height:.98}
+.idea h2 .v{background:linear-gradient(90deg,var(--volt),#ece7ff 50%,var(--volt));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 5s linear infinite}
+@keyframes sheen{to{background-position:-200% 0}}
+.idea .l2{color:var(--muted);margin-top:30px;max-width:46ch;font-size:clamp(1rem,1.5vw,1.15rem);position:relative}
+
+/* mini mac replica */
+.mac{display:flex;flex-direction:column;align-items:flex-start;margin-top:30px}
+.mac .shell-mac{width:190px;background:#e9e3d4;border-radius:16px 16px 12px 12px;padding:14px 14px 24px;box-shadow:inset 0 2px 5px rgba(255,255,255,.7),inset 0 -3px 8px rgba(0,0,0,.12)}
+.mac .bezel{background:#15161a;border-radius:8px;padding:8px}
+.mac .screen{position:relative;background:#04060a;border-radius:4px;aspect-ratio:4/3.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;overflow:hidden}
+.mac .screen::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 2px,rgba(0,0,0,.18) 3px);pointer-events:none}
+.mac .clock{font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:17px;color:#4ea6ff;text-shadow:0 0 7px rgba(78,166,255,.7)}
+.mac .apple{width:22px;height:26px}
+.mac .by{font-family:"IBM Plex Mono",monospace;font-size:8.5px;color:#7cc0ff}
+.mac .vent{width:46%;height:4px;margin:11px auto 0;border-radius:4px;background:repeating-linear-gradient(90deg,#cfc8b4 0 3px,#e9e3d4 3px 6px)}
+.mac figcaption{margin-top:12px}
+
+/* more papers / recognition */
+.list{border-top:1px solid var(--line)}
+.list li{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;padding:22px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.list li b{font-family:"Space Grotesk",sans-serif;font-weight:500;font-size:clamp(1.05rem,1.8vw,1.35rem);letter-spacing:-.01em}
+.list li .mono{white-space:nowrap}
+.list li .mono.v{color:var(--volt)}
+.more{padding:clamp(80px,12vh,140px) 0}
+.more h3{font-family:"Space Grotesk",sans-serif;font-weight:500;font-size:clamp(1.6rem,3vw,2.2rem);letter-spacing:-.02em;margin:0 0 30px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
+.cols .it{padding:18px 0;border-bottom:1px solid var(--line)}
+.cols .it b{font-family:"Space Grotesk",sans-serif;font-weight:500;font-size:1.08rem;display:block}
+.cols .it span{color:var(--muted);font-size:.95rem;display:block;margin-top:3px}
+.cols .it i{font-style:normal;display:block;margin-top:8px}
+.cols h4{font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--volt);padding-bottom:14px;border-bottom:1px solid var(--line-2)}
+
+/* finale: the photo, last */
+.finale{border-top:1px solid var(--line)}
+.finale h2{font-size:clamp(2.8rem,6vw,5rem);margin:16px 0 10px}
+.finale .role{font-family:"IBM Plex Mono",monospace;font-size:.72rem;text-transform:uppercase;letter-spacing:.16em;color:var(--volt);margin-bottom:26px}
+.finale p.bio{color:var(--muted);font-size:1.08rem;line-height:1.65;max-width:46ch;margin-bottom:34px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font-family:"IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.12em;font-size:.68rem;border:1px solid var(--line-2);padding:12px 20px;border-radius:40px;transition:background .3s,color .3s,border-color .3s,transform .25s ease;display:inline-block}
+.btn:hover{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.btn.pri{background:var(--volt);color:#0a0a0a;border-color:var(--volt);text-transform:none;letter-spacing:.04em}
+.btn.pri:hover{background:var(--paper);border-color:var(--paper)}
+footer{border-top:1px solid var(--line);padding:clamp(90px,14vh,150px) 0 50px;text-align:center}
+footer .big{font-family:"Space Grotesk",sans-serif;font-weight:500;letter-spacing:-.035em;font-size:clamp(2.6rem,7vw,5.2rem)}
+footer .legal{margin-top:80px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;border-top:1px solid var(--line);padding-top:26px}
+footer .legal .mono{font-size:.6rem}
+
+/* generic reveal */
+.rv{opacity:0;transform:translateY(26px);filter:blur(4px);transition:opacity .9s var(--ease),transform .9s var(--ease),filter .9s var(--ease)}
+.rv.in{opacity:1;transform:none;filter:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+
+/* ---------- intro: counter + gooey morph, then shader name, then curtain ---------- */
+body.loading{overflow:hidden;height:100vh}
+#intro{position:fixed;inset:0;z-index:2000;background:var(--ink);transition:opacity .8s ease}
+#intro.gone{opacity:0;pointer-events:none}
+#intro .top,#intro .bot{position:absolute;left:var(--pad);right:var(--pad);display:flex;justify-content:space-between;gap:20px}
+#intro .top{top:clamp(22px,4.5vh,42px)}
+#intro .bot{bottom:clamp(18px,4vh,38px);align-items:flex-end}
+#intro .nm{font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;white-space:nowrap}
+#intro .nm .ch{display:inline-block;overflow:hidden;vertical-align:top}
+#intro .nm .ch>span{display:inline-block;transform:translateY(105%);transition:transform .6s var(--ease)}
+#intro.go .nm .ch>span{transform:none}
+#intro .count{font-family:"Space Grotesk",sans-serif;font-weight:500;font-size:clamp(70px,13vw,200px);line-height:.8;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+#intro .place{line-height:1.9;padding-bottom:.6em}
+#intro .place b{color:var(--paper);font-weight:400}
+.gooey{position:absolute;left:0;right:0;top:50%;transform:translateY(-60%);filter:url(#threshold);height:1.4em;display:flex;align-items:center;justify-content:center;font-size:clamp(3rem,12vw,7rem)}
+.gword{position:absolute;left:0;right:0;text-align:center;user-select:none;font-family:"Space Grotesk",sans-serif;font-weight:600;letter-spacing:-.03em;color:var(--paper);white-space:nowrap;will-change:opacity,filter}
+#skip{position:absolute;left:50%;top:clamp(60px,9vh,90px);transform:translateX(-50%);font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);background:none;border:1px solid var(--line-2);border-radius:20px;padding:6px 14px;cursor:pointer;z-index:5}
+#skip:hover{color:var(--paper)}
+#brand{position:fixed;inset:0;z-index:1900;display:flex;align-items:center;justify-content:center;background:var(--ink);opacity:0;pointer-events:none;transition:opacity .8s ease,transform 1.05s cubic-bezier(.76,0,.24,1);overflow:visible}
+#brand.show{opacity:1}
+#brand.exit{transform:translateY(-100%)}
+#brand .edge{position:absolute;left:-15%;right:-15%;top:calc(100% - 1px);height:0;background:var(--ink);border-radius:0 0 50% 50%}
+#brand.exit .edge{animation:edge 1.05s cubic-bezier(.76,0,.24,1) both}
+@keyframes edge{0%{height:0}45%{height:22vh}100%{height:0}}
+#shader{position:absolute;inset:0;opacity:.85;transition:opacity 1s ease;overflow:hidden}
+#shader canvas{display:block;width:100%!important;height:100%!important}
+#brand.fade #shader{opacity:0}
+.brandmark{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:12px;overflow:hidden;padding:12px 18px}
+.brandmark b{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:clamp(2.2rem,8vw,4.4rem);letter-spacing:-.03em;text-shadow:0 0 40px rgba(0,0,0,.6);white-space:nowrap}
+.brandmark b span{color:var(--muted)}
+.brandmark::after{content:"";position:absolute;top:-40%;left:-65%;width:45%;height:180%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-18deg);opacity:0}
+#brand.show .brandmark::after{animation:glare 1.05s cubic-bezier(.4,0,.2,1) .35s 1 forwards}
+@keyframes glare{0%{left:-65%;opacity:0}12%{opacity:1}100%{left:150%;opacity:0}}
+
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:300;background:rgba(5,5,6,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(16px,4vw,50px);cursor:zoom-out;opacity:0;pointer-events:none;transition:opacity .3s}
+.lb.on{opacity:1;pointer-events:auto}
+.lb img{max-width:100%;max-height:84vh;border-radius:8px;transform:scale(.96);transition:transform .4s var(--ease)}
+.lb.on img{transform:none}
+.lb .t{margin-top:16px;text-align:center}
+
+@media (max-width:1000px){.wall{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){
+  nav ul{display:none}
+  .strip .wrap{grid-template-columns:repeat(2,1fr)}
+  .cell:nth-child(2){border-right:none}
+  .cell:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .slide,.slide.flip{grid-template-columns:1fr;min-height:auto;gap:28px;padding:80px 0}
+  .slide.flip .shot{order:0}
+  .shot>img{max-height:72vh}
+  .frame{height:auto;aspect-ratio:4/5}
+  .frame.thesis{aspect-ratio:4/3.4}
+  .slide.full .txt{grid-template-columns:1fr}
+  .cols{grid-template-columns:1fr}
+  .chap{min-height:80vh}
+  #where{display:none}
+}
+@media (max-width:560px){.wall{grid-template-columns:1fr}.tile{min-height:0}.list li{grid-template-columns:1fr;gap:6px}.list li .mono{white-space:normal}}
+@media (prefers-reduced-motion:reduce){
+  *{scroll-behavior:auto!important;animation:none!important}
+  .rv,.txt>*,.shot{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}
+  .hero h1 .ln>span,.split .w>span{transform:none!important}
+}
+</style>
+</head>
+<body class="loading">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="threshold"><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 255 -140"/></filter>
+</defs></svg>
+
+<!-- intro: counter + morphing words -->
+<div id="intro" aria-hidden="true">
+  <div class="top"><span class="nm" id="nm">Manojshyaam C J</span><span class="mono">Portfolio — 2026</span></div>
+  <div class="gooey"><span id="m1" class="gword"></span><span id="m2" class="gword"></span></div>
+  <div class="bot"><span class="mono place">IIT Madras · Chennai<br><b>Problem → Solution</b></span><span class="count" id="count">000</span></div>
+  <button id="skip" type="button">skip</button>
+</div>
+<!-- then: shader + name, which lifts like a curtain -->
+<div id="brand" aria-hidden="true">
+  <div id="shader"></div>
+  <div class="brandmark"><span class="mono">Portfolio of</span><b>Manojshyaam <span>C J</span></b></div>
+  <div class="edge"></div>
+</div>
+
+<div id="prog"></div>
+<nav id="nav">
+  <a class="brand" href="#top"><i>MCJ</i>Manojshyaam C J</a>
+  <ul>
+    <li><a href="#clients">Clients</a></li>
+    <li><a href="#hackathons">Hackathons</a></li>
+    <li><a href="#builds">Builds</a></li>
+    <li><a href="#papers">Papers</a></li>
+    <li><a href="#me">Me</a></li>
+  </ul>
+</nav>
+<div id="where" class="mono"><i></i><span id="whereT">Intro</span></div>
+
+<header class="hero" id="top" data-where="Intro">
+  <span class="mono eyebrow rv">Problem solver · IIT Madras</span>
+  <h1 class="disp"><span class="ln"><span>Give me a problem.</span></span><span class="ln"><span class="lo">I'll build the answer.</span></span></h1>
+  <p class="lead rv d1">Hackathons, client projects and research have trained me for one thing: take a problem nobody has solved yet, and turn it into something that works.</p>
+  <svg class="wave rv d2" viewBox="0 0 560 70" preserveAspectRatio="none" aria-hidden="true"><path class="live" d=""/></svg>
+  <div class="scrollcue rv d3"><span class="mono">Scroll slowly</span><i></i></div>
+</header>
+
+<section class="strip" data-where="Intro">
+  <div class="wrap">
+    <div class="cell"><div class="n"><span data-count="3">0</span></div><div class="mono">Industry &amp; defence projects</div></div>
+    <div class="cell"><div class="n"><span data-count="3">0</span></div><div class="mono">Hackathon awards</div></div>
+    <div class="cell"><div class="n"><span data-count="8">0</span></div><div class="mono">Papers</div></div>
+    <div class="cell"><div class="n"><em>Best</em> Paper</div><div class="mono">Exeter · 2026</div></div>
+  </div>
+</section>
+
+<!-- ================= 01 CLIENT WORK ================= -->
+<section class="chap" id="clients" data-where="01 — Client work">
+  <div class="num">01</div>
+  <svg class="thin-wave" viewBox="0 0 140 26" preserveAspectRatio="none" aria-hidden="true"><path class="live" d=""/></svg>
+  <span class="mono">Chapter 01</span>
+  <h2 class="disp split">Client work.</h2>
+  <p class="rv">Real organisations, real problems, real deployments.</p>
+</section>
+
+<div class="wrap" data-where="01 — Client work">
+  <article class="slide">
+    <figure class="shot">
+      <img src="img/fedex-dashboard.png" alt="Holistic Ambient Worker Wellness Monitoring dashboard: live camera with pose, REBA score with per-joint feedback, cue detection and skeleton view">
+      <figcaption class="mono">Live dashboard · FedEx SMART lab</figcaption>
+    </figure>
+    <div class="txt">
+      <div class="logo-pill"><img src="img/fedex-logo.jpg" alt="FedEx SMART Centre, IIT Madras"></div>
+      <span class="mono kicker">FedEx SMART Centre · IIT Madras · 2025 – 26</span>
+      <h3>Warehouse injuries, caught before they happen.</h3>
+      <p>A camera system that scores each worker's injury risk from posture (REBA standard) — taken from offline tests to a live lab deployment.</p>
+      <div class="tags"><span>Computer vision</span><span>Pose estimation</span><span>Deployed</span></div>
+    </div>
+  </article>
+
+  <article class="slide flip">
+    <figure class="shot">
+      <div class="frame secret">
+        <div class="scan"></div>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.2"/></svg>
+        <b>Confidential</b>
+        <span class="mono">Defence data — images can't be shown</span>
+        <span class="rec mono"><i></i>CVRDE · restricted</span>
+      </div>
+    </figure>
+    <div class="txt">
+      <span class="mono kicker">DRDO – CVRDE · Student Researcher · 2025</span>
+      <h3>AI a tank gunner can trust.</h3>
+      <p>Target-recognition models guided by expert gunners' gaze, explaining every call with Grad-CAM, LIME and SHAP — deployed on CVRDE's real tank dataset.</p>
+      <div class="tags"><span>Explainable AI</span><span>Defence</span></div>
+    </div>
+  </article>
+
+  <article class="slide">
+    <figure class="shot">
+      <img src="img/diesel.jpg" alt="Orange handheld diesel adulteration tester with SSN and Ashok Leyland logos">
+      <figcaption class="mono">Designed &amp; built at SSN</figcaption>
+    </figure>
+    <div class="txt">
+      <span class="mono kicker">Ashok Leyland × SSN College of Engineering</span>
+      <h3>Fake diesel, spotted at the pump.</h3>
+      <p>A handheld device that helps lorry drivers catch adulterated diesel — a chemical reagent reacts, the device reads the result. I designed and built it.</p>
+      <div class="tags"><span>Product design</span><span>Sensing</span><span>Industry</span></div>
+    </div>
+  </article>
+</div>
+
+<!-- ================= 02 HACKATHONS ================= -->
+<section class="chap" id="hackathons" data-where="02 — Hackathons">
+  <div class="num">02</div>
+  <svg class="thin-wave" viewBox="0 0 140 26" preserveAspectRatio="none" aria-hidden="true"><path class="live" d=""/></svg>
+  <span class="mono">Chapter 02</span>
+  <h2 class="disp split">Trained in hackathons.</h2>
+  <p class="rv">An unfamiliar problem, a short deadline, a working demo at the end. Through my bachelor's and since, that's how I learned to solve anything.</p>
+</section>
+
+<div class="wrap" data-where="02 — Hackathons">
+  <div class="wall">
+    <div class="tile rv"><div class="org">IEEE<small>YESIST'12 International Hackathon</small></div><p>Watch Buddy — a pocket intruder alarm with on-device face recognition.</p><div class="res">1st prize · prelims → finale, Egypt</div></div>
+    <div class="tile rv d1"><div class="org">STMicro&shy;electronics<small>Innovation Fair 2024 · national</small></div><p>CoughSensei — screens respiratory disease from a cough, fully on-device.</p><div class="res">2nd prize · $500</div></div>
+    <div class="tile rv d2"><div class="org">ETH Zürich<small>× Hackster.io · Build2gether</small></div><p>HearGlasses — glasses that transcribe whoever the deaf wearer is looking at.</p><div class="res">Idea selected · hardware grant</div></div>
+    <div class="tile rv d3"><div class="org">India Book<small>of Records · 2017</small></div><p>Largest origami military tank — patience and engineering, folded.</p><div class="res">Record holder</div></div>
+  </div>
+
+  <article class="slide full">
+    <figure class="shot">
+      <div class="pair" style="max-width:calc(66vh * 2.1)">
+        <div style="flex:0.75"><img src="img/coughsensei.jpg" alt="CoughSensei device on a stand next to a laptop running its app"></div>
+        <div style="flex:1.335"><img src="img/st-award.jpg" alt="Receiving the STMicroelectronics Challenger Award, 500 USD, at ST TechWeek 2024"></div>
+      </div>
+      <figcaption class="mono">The device · and the award at ST TechWeek 2024</figcaption>
+    </figure>
+    <div class="txt">
+      <span class="mono kicker v">STMicroelectronics Innovation Fair · 2nd prize · solo entry</span>
+      <h3>CoughSensei: a cough, a diagnosis, no internet.</h3>
+      <p>A handheld device that classifies likely respiratory disease from a cough, entirely on a tiny STM32 chip — built alone, judged nationally.</p>
+    </div>
+  </article>
+</div>
+
+<!-- ================= THE ONE SKILL ================= -->
+<section class="idea" data-where="The one skill">
+  <div class="glow"></div>
+  <span class="mono rv" style="margin-bottom:26px;position:relative">One skill</span>
+  <p class="l1 rv d1">AI can recall, predict and write. There's one thing it still can't do — and it's the thing I've trained most.</p>
+  <h2 class="disp split"><span class="v">Novel</span> <span class="v">idea</span> <span class="v">generation.</span></h2>
+  <p class="l2 rv d2">Seeing the question nobody has asked yet. Everything on this page started that way.</p>
+</section>
+
+<!-- ================= 03 BUILDS ================= -->
+<section class="chap" id="builds" data-where="03 — Builds">
+  <div class="num">03</div>
+  <svg class="thin-wave" viewBox="0 0 140 26" preserveAspectRatio="none" aria-hidden="true"><path class="live" d=""/></svg>
+  <span class="mono">Chapter 03</span>
+  <h2 class="disp split">Things I built.</h2>
+  <p class="rv">Each one began as a problem, and ended as something you can hold.</p>
+</section>
+
+<div class="wrap" data-where="03 — Builds">
+  <article class="slide">
+    <figure class="shot">
+      <div class="frame thesis">
+        <div class="fps"><span>20</span><span class="arrow">→</span><span class="v">55</span><small>fps</small></div>
+        <div class="experts"><span class="ex">Player</span><span class="ex">Racquet</span><span class="ex">Shuttle</span></div>
+        <div class="orch">Only what the scene needs runs · <b id="orchT">watching</b></div>
+      </div>
+      <figcaption class="mono">Live sketch of the idea</figcaption>
+    </figure>
+    <div class="txt">
+      <span class="mono kicker">Tacit Learner · M.S. thesis · 2026</span>
+      <h3>Why run every model, every frame?</h3>
+      <p>Small expert models, woken only when the scene needs them — 20 → 55 fps on a Jetson Orin NX at F1 0.98, with half the GPU compute.</p>
+      <div class="tags"><span>Edge AI</span><span>CUDA Graphs</span><span>Jetson</span></div>
+    </div>
+  </article>
+
+  <article class="slide flip">
+    <figure class="shot">
+      <div class="pair" style="max-width:calc(74vh * 1.14)">
+        <div style="flex:0.56"><img src="img/vytal.jpg" alt="Vytal mmWave radar vital-signs monitor on a desk"></div>
+        <div style="flex:0.56"><img src="img/vytal-app.png" alt="Vytal app: heart rate 86 bpm, stress level moderate, heart-rate graph"></div>
+      </div>
+      <figcaption class="mono">The device · its live app</figcaption>
+    </figure>
+    <div class="txt">
+      <span class="mono kicker">Vytal · Centre for Innovation, IIT Madras · 2025</span>
+      <h3>Heartbeat, read from across the desk.</h3>
+      <p>Radar that reads heart rate, breathing and stress from 60 cm, no wearable. I led six students to a TRL-4 prototype — 80% agreement with an Apple Watch.</p>
+      <div class="tags"><span>mmWave radar</span><span>Team lead</span><span>TRL-4</span></div>
+    </div>
+  </article>
+
+  <article class="slide">
+    <figure class="shot"><img src="img/vytal-green.jpg" alt="Green Vytal unit held in a crowded room"><figcaption class="mono">Tested live, in a crowd</figcaption></figure>
+    <div class="txt">
+      <span class="mono kicker">Vytal · next revision</span>
+      <h3>From prototype to product.</h3>
+      <p>A tighter, lower-power enclosure — taken out of the lab and tested in a packed room.</p>
+    </div>
+  </article>
+
+  <article class="slide flip">
+    <figure class="shot"><img src="img/intruder.jpg" alt="Intruder Alert edge camera"><figcaption class="mono">Intruder Alert</figcaption></figure>
+    <div class="txt">
+      <span class="mono kicker">Intruder Alert · Vision</span>
+      <h3>A camera that understands what it sees.</h3>
+      <p>A vision-language model runs on the unit itself and flags intrusion instantly — frames never leave the box.</p>
+    </div>
+  </article>
+
+  <article class="slide full">
+    <figure class="shot"><img src="img/edge-stack.jpg" alt="Edge AI electronics: vision accelerator, IR camera and compact compute"><figcaption class="mono">On the bench</figcaption></figure>
+    <div class="txt">
+      <span class="mono kicker">The stack</span>
+      <h3>The silicon underneath.</h3>
+      <p>Vision accelerator, IR optics and compact compute — the parts these builds run on.</p>
+    </div>
+  </article>
+
+  <article class="slide">
+    <figure class="shot"><img src="img/mini-mac.jpg" alt="3D-printed mini Macintosh running System 7"><figcaption class="mono">Off the clock</figcaption></figure>
+    <div class="txt">
+      <span class="mono kicker">Kutty Macintosh · for fun</span>
+      <h3>A mini Mac, printed and wired from scratch.</h3>
+      <p>Runs System 7 on my desk. Below is its boot screen, rebuilt live in your browser.</p>
+      <figure class="mac">
+        <div class="shell-mac"><div class="bezel"><div class="screen">
+          <div class="clock" id="macClock">00:00:00</div>
+          <svg class="apple" viewBox="0 0 100 118" aria-hidden="true"><defs><clipPath id="ap"><path d="M83 90c-4 9-9 14-16 14-6 0-9-4-16-4s-11 4-16 4c-8 0-14-7-19-16C2 70 0 48 11 36c5-6 13-9 19-9 6 0 11 4 17 4 5 0 11-5 19-4 9 1 16 5 20 13-17 10-14 33 0 41-2 4-2 5-3 9zM58 14c4-5 7-12 6-19-6 0-13 4-17 9-4 4-7 11-6 18 7 1 13-3 17-8z"/></clipPath></defs>
+            <g clip-path="url(#ap)"><rect width="100" height="20" fill="#5fb84f"/><rect width="100" height="20" y="20" fill="#f4c20d"/><rect width="100" height="20" y="40" fill="#f08e1c"/><rect width="100" height="20" y="60" fill="#e23b3b"/><rect width="100" height="20" y="80" fill="#8e4ca8"/><rect width="100" height="20" y="100" fill="#2f7fd1"/></g></svg>
+          <div class="by">Built by Manojshyaam C J</div>
+        </div></div><div class="vent"></div></div>
+        <figcaption class="mono">Live replica · your clock</figcaption>
+      </figure>
+    </div>
+  </article>
+</div>
+
+<!-- ================= 04 PAPERS ================= -->
+<section class="chap" id="papers" data-where="04 — Papers">
+  <div class="num">04</div>
+  <svg class="thin-wave" viewBox="0 0 140 26" preserveAspectRatio="none" aria-hidden="true"><path class="live" d=""/></svg>
+  <span class="mono">Chapter 04 · Papers</span>
+  <h2 class="disp split">Turning impossible problems into ideas.</h2>
+  <p class="rv">Each one starts with a question nobody has a clean answer to.</p>
+</section>
+
+<div class="wrap" data-where="04 — Papers">
+  <article class="slide full">
+    <figure class="shot"><div class="paper"><img src="img/fig-reasoning.png" alt="Space of reasoning trajectories: human-explored region, and machine trajectories reaching beyond it"></div></figure>
+    <div class="txt">
+      <span class="mono kicker v">Superintelligence Conference · Univ. of Exeter · 2026 · Best Paper · Oral</span>
+      <h3>What lies outside human reasoning?</h3>
+      <p>Superintelligence as reaching the reasoning spaces humans have never explored — written with University of Cambridge collaborators.</p>
+    </div>
+  </article>
+
+  <article class="slide full">
+    <figure class="shot"><div class="paper"><img src="img/fig-hypercompress.png" alt="Pipeline: a 512 KB CNN compressed into a 128-byte latent, decoded back to weights on device"></div></figure>
+    <div class="txt">
+      <span class="mono kicker">Global South in AI/ML · ICML 2026</span>
+      <h3>A whole network in 128 bytes.</h3>
+      <p>A hypernetwork squeezes 512 KB of weights into a 128-byte code that rebuilds the model on a tiny device.</p>
+    </div>
+  </article>
+
+  <article class="slide full">
+    <figure class="shot"><div class="paper"><img src="img/fig-ephaptic.jpg" alt="Biological neurons with an extracellular field versus an artificial network without one"></div></figure>
+    <div class="txt">
+      <span class="mono kicker">ACM ICONS · 2026</span>
+      <h3>The computation brains get for free.</h3>
+      <p>Neurons leak an electric field into their surroundings — used here as a no-cost compute channel in spiking networks.</p>
+    </div>
+  </article>
+
+  <article class="slide">
+    <figure class="shot"><div class="paper" style="background:#000;width:auto"><img src="img/fig-arc.png" alt="An ARC reasoning puzzle grid used in evaluation" style="background:#000;image-rendering:pixelated;max-height:60vh"></div></figure>
+    <div class="txt">
+      <span class="mono kicker">Human Cognition → AI Reasoning · ICLR 2026</span>
+      <h3>Human hunches, turned into causal graphs.</h3>
+      <p>Several people's intuitions about a puzzle become one clean cause-and-effect graph an AI can reason with.</p>
+    </div>
+  </article>
+
+  <article class="slide full">
+    <figure class="shot"><div class="paper"><img src="img/fig-understanding.jpg" alt="Four panels: observed, tested, invariant, unseen"></div></figure>
+    <div class="txt">
+      <span class="mono kicker">Preprint · Zenodo · 2026</span>
+      <h3>From machine learning to machine understanding.</h3>
+      <p>Keep only what survives the world's tests, compose it on new cases — and say "I don't know" when nothing fits.</p>
+    </div>
+  </article>
+
+  <div class="more">
+    <h3 class="rv">And three more papers, plus a talk.</h3>
+    <ul class="list">
+      <li class="rv"><b>Understanding Understanding: A Structural Account Across Human and Machine Cognition</b><span class="mono v">IOCPH 2026 · Oral</span></li>
+      <li class="rv"><b>Externalizing Plasticity: Zero-Update Continual Learning via Symbolic Memories</b><span class="mono">ICML 2026 · CATS</span></li>
+      <li class="rv"><b>Constituting What Counts: Human–AI Ontological Translation</b><span class="mono">ICML 2026 · PhilML</span></li>
+      <li class="rv"><b>Talk — "Understanding Understanding: does AI really understand?"</b><span class="mono">Chalk Talk · IIT Madras</span></li>
+    </ul>
+  </div>
+
+  <div class="more" style="padding-top:0" data-where="Recognition">
+    <div class="cols">
+      <div class="rv">
+        <h4>Research with</h4>
+        <div class="it"><b>University of Cambridge</b><span>Collaborator, Prof. Soumya Banerjee</span><i class="mono">2025 – now</i></div>
+        <div class="it"><b>FedEx SMART Centre, IIT Madras</b><span>Student Researcher</span><i class="mono">2025 – 2026</i></div>
+        <div class="it"><b>DRDO – CVRDE · DRDO</b><span>Student Researcher</span><i class="mono">2025 · 2023</i></div>
+      </div>
+      <div class="rv d1">
+        <h4>Patents</h4>
+        <div class="it"><b>Gaze-Enabled Intelligence</b><span>Eye-tracking + language for hands-free control · first inventor</span><i class="mono">2023</i></div>
+        <div class="it"><b>Counter-Rotating Generators</b><span>High power-density topology · sole inventor</span><i class="mono">2022</i></div>
+      </div>
+      <div class="rv d2">
+        <h4>Education</h4>
+        <div class="it"><b>IIT Madras</b><span>M.S. by Research · CGPA 8.33</span><i class="mono">2025 – 2027</i></div>
+        <div class="it"><b>SSN College of Engineering</b><span>B.E. Electrical &amp; Electronics · CGPA 8.47</span><i class="mono">2020 – 2024</i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= LAST: ME ================= -->
+<div class="wrap" data-where="05 — Me">
+  <section class="finale slide" id="me">
+    <figure class="shot"><img src="img/me.jpg" alt="Manojshyaam C J in the lab with a plasma ball"></figure>
+    <div class="txt">
+      <span class="mono">And finally — me</span>
+      <h2 class="disp">Manojshyaam C J</h2>
+      <div class="role">Problem solver · Builder · Researcher</div>
+      <p class="bio">M.S. by Research at IIT Madras. Hackathons in my bachelor's taught me to start from the problem, not the tool. I've worked that way ever since — for FedEx, DRDO and Ashok Leyland, and in my own research.</p>
+      <div class="btns">
+        <a class="btn pri" href="mailto:am24s055@smail.iitm.ac.in">am24s055@smail.iitm.ac.in</a>
+        <a class="btn" href="https://www.linkedin.com/in/manojshyaam-c-j" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="btn" href="https://cj-manojshyaam.github.io" target="_blank" rel="noopener">Website</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer data-where="05 — Me">
+  <div class="wrap">
+    <div class="big rv">Bring me the <span class="v">hard problem.</span></div>
+    <div class="legal"><span class="mono">Manojshyaam C J · Chennai, India</span><span class="mono">Thank you for scrolling</span></div>
+  </div>
+</footer>
+
+<div class="lb" id="lb"><img alt=""><div class="t mono"></div></div>
+
+<script>
+{
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+
+/* ---- split titles into words that rise in ---- */
+$$('.split').forEach(h=>{
+  if(h.querySelector('.v')){h.querySelectorAll('.v').forEach((v,i)=>{v.outerHTML=`<span class="w"><span style="transition-delay:${300+i*180}ms"><span class="v">${v.textContent}</span></span></span>`;});return;}
+  h.innerHTML=h.textContent.trim().split(' ').map((w,i)=>`<span class="w"><span style="transition-delay:${i*90}ms">${w}</span></span>`).join(' ');});
+
+/* ---- nav, progress, where-am-i ---- */
+const nav=$('#nav'),prog=$('#prog'),where=$('#where'),whereT=$('#whereT');
+function onScroll(){const h=document.documentElement;nav.classList.toggle('scrolled',scrollY>20);
+  prog.style.transform=`scaleX(${Math.min(1,scrollY/((h.scrollHeight-innerHeight)||1))})`;
+  where.classList.toggle('show',scrollY>innerHeight*.6);}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+const links=$$('nav ul a');
+const navFor={'01 — Client work':'#clients','02 — Hackathons':'#hackathons','The one skill':'#hackathons','03 — Builds':'#builds','04 — Papers':'#papers','Recognition':'#papers','05 — Me':'#me'};
+const wo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const w=e.target.dataset.where;if(!w)return;whereT.textContent=w;
+  links.forEach(l=>l.classList.toggle('on',navFor[w]===l.getAttribute('href')));}}),{rootMargin:'-45% 0px -50% 0px'});
+$$('[data-where]').forEach(s=>wo.observe(s));
+
+/* ---- reveal ---- */
+function count(el){el.querySelectorAll('[data-count]').forEach(n=>{const to=+n.dataset.count;if(reduce){n.textContent=to;return;}
+  const t0=performance.now();(function f(t){const k=Math.min((t-t0)/1400,1);n.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f);})(t0);});}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.15,rootMargin:'0px 0px -60px 0px'});
+$$('.rv:not(.hero .rv),.slide,.chap,.idea').forEach(el=>io.observe(el));
+
+/* ---- living waveforms ---- */
+function wavePath(el,w,h,seed){const mid=h/2,n=60;let d='M0 '+mid;
+  for(let i=1;i<=n;i++){const x=i/n*w;const a=Math.sin(i*.5+seed)*Math.sin(i*.17+seed*1.3);const b=Math.sin(i*1.3+seed*2.1)*.4;
+    d+=' L'+x.toFixed(1)+' '+(mid-(a*.5+b)*(h*.38)).toFixed(1);}
+  el.setAttribute('d',d);}
+const waves=$$('.live').map(p=>{const vb=p.closest('svg').viewBox.baseVal;return{p,w:vb.width,h:vb.height};});
+let wt=0;
+function wtick(){wt+=.035;waves.forEach((o,i)=>wavePath(o.p,o.w,o.h,wt+i*1.7));if(!reduce)requestAnimationFrame(wtick);}
+wtick();
+
+/* ---- magnetic buttons ---- */
+if(!reduce&&matchMedia('(pointer:fine)').matches){
+  $$('.btn,nav .brand').forEach(el=>{
+    el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();el.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.3}px,${(e.clientY-r.top-r.height/2)*.3}px)`;});
+    el.addEventListener('pointerleave',()=>{el.style.transform='';});});
+}
+
+/* ---- thesis sketch: experts light up only when needed ---- */
+const exs=$$('.ex'),orchT=$('#orchT');
+const scenes=[[0],[0,1],[0,1,2],[2],[0,2],[1]],names=['rally starts','player swings','contact','shuttle in flight','landing','reset'];
+let si=0;
+function sceneTick(){exs.forEach((x,i)=>x.classList.toggle('on',scenes[si].includes(i)));orchT.textContent=names[si]+' · '+scenes[si].length+'/3 running';si=(si+1)%scenes.length;}
+sceneTick();if(!reduce)setInterval(sceneTick,1100);
+
+/* ---- live mac clock ---- */
+const clk=$('#macClock');function mtick(){const n=new Date(),p=x=>String(x).padStart(2,'0');clk.textContent=`${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;}
+mtick();setInterval(mtick,1000);
+
+/* ---- lightbox ---- */
+const lb=$('#lb'),lbi=lb.querySelector('img'),lbt=lb.querySelector('.t');
+document.addEventListener('click',e=>{const im=e.target.closest('.shot img');
+  if(im){lbi.src=im.src;lbi.alt=im.alt;const s=im.closest('.slide');const h=s&&s.querySelector('h3,h2');lbt.textContent=h?h.textContent:'';lb.classList.add('on');return;}
+  if(e.target.closest('.lb'))lb.classList.remove('on');});
+addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on');});
+
+/* ================= INTRO =================
+   1) counter 000→100 + gooey morph  Problem → Idea → Build → Solved.
+   2) shader rings + name with a glare
+   3) the name lifts away like a curtain and the page starts            */
+const intro=$('#intro'),brand=$('#brand'),m1=$('#m1'),m2=$('#m2'),cnt=$('#count');
+let started=false,shaderStop=null,done=false;
+$('#nm').innerHTML=[...$('#nm').textContent].map((c,i)=>`<span class="ch"><span style="transition-delay:${i*28}ms">${c===' '?'&nbsp;':c}</span></span>`).join('');
+
+function startSite(){if(started)return;started=true;
+  document.body.classList.remove('loading');
+  setTimeout(()=>document.body.classList.add('live'),40);
+  $$('.hero .rv').forEach((el,i)=>setTimeout(()=>el.classList.add('in'),350+i*120));
+  const st=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){count(e.target);st.disconnect();}}),{threshold:.3});
+  st.observe($('.strip'));}
+
+function runShader(){
+  if(typeof THREE==='undefined')return null;
+  try{
+  const host=$('#shader'),scene=new THREE.Scene(),camera=new THREE.Camera();camera.position.z=1;
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  const W=()=>host.clientWidth||innerWidth,H=()=>host.clientHeight||innerHeight;
+  renderer.setSize(W(),H());host.appendChild(renderer.domElement);
+  const uniforms={time:{value:1},resolution:{value:new THREE.Vector2(W(),H())}};
+  const material=new THREE.ShaderMaterial({uniforms,vertexShader:`void main(){gl_Position=vec4(position,1.0);}`,
+    fragmentShader:`precision highp float;uniform vec2 resolution;uniform float time;
+      void main(void){vec2 uv=(gl_FragCoord.xy*2.0-resolution.xy)/min(resolution.x,resolution.y);
+        uv*=0.75;float t=time*0.05;float lw=0.002;vec3 c=vec3(0.0);
+        for(int j=0;j<3;j++){for(int i=0;i<5;i++){c[j]+=lw*float(i*i)/abs(fract(t-0.01*float(j)+float(i)*0.01)*5.0-length(uv)+mod(uv.x+uv.y,0.2));}}
+        gl_FragColor=vec4(c,1.0);}`});
+  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),material));
+  const onR=()=>{renderer.setSize(W(),H());uniforms.resolution.value.set(W(),H());};addEventListener('resize',onR);
+  let alive=true,id;(function loop(){if(!alive)return;id=requestAnimationFrame(loop);uniforms.time.value+=.05;renderer.render(scene,camera);})();
+  return()=>{alive=false;cancelAnimationFrame(id);removeEventListener('resize',onR);renderer.dispose();material.dispose();try{host.removeChild(renderer.domElement);}catch(e){}};
+  }catch(e){return null;}
+}
+
+function finishIntro(){if(done)return;done=true;
+  cnt.textContent='100';intro.classList.add('gone');brand.classList.add('show');shaderStop=runShader();
+  setTimeout(()=>{brand.classList.add('fade');
+    setTimeout(()=>{if(shaderStop){shaderStop();shaderStop=null;}
+      brand.classList.add('exit');setTimeout(startSite,350);
+      setTimeout(()=>{intro.remove();brand.remove();},1200);
+    },1000);
+  },1700);}
+
+function skip(){done=true;if(shaderStop){shaderStop();shaderStop=null;}intro.remove();brand.remove();startSite();}
+$('#skip').addEventListener('click',skip);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!started)skip();});
+
+if(reduce){skip();}
+else{
+  requestAnimationFrame(()=>intro.classList.add('go'));
+  const words=['Problem','Idea','Build','Solved.'];
+  const cd=.55,mt=.8,total=words.length*cd+(words.length-1)*mt;
+  let i=0,phase='hold',timer=cd,prev=performance.now(),el=0;
+  m1.textContent=words[0];m1.style.opacity=1;m2.style.opacity=0;
+  const blurFor=f=>Math.min(8/f-8,100);
+  function loop(now){if(done)return;const dt=Math.min((now-prev)/1000,.1);prev=now;timer-=dt;el+=dt;
+    cnt.textContent=String(Math.min(99,Math.floor(el/total*100))).padStart(3,'0');
+    if(phase==='hold'){m1.style.filter='';m1.style.opacity=1;m2.style.opacity=0;m2.style.filter='';
+      if(timer<=0){if(i>=words.length-1){setTimeout(finishIntro,200);return;}m2.textContent=words[i+1];phase='morph';timer=mt;}}
+    else{let f=1-(timer/mt);f=Math.max(0,Math.min(1,f));const g=1-f;
+      m2.style.filter=`blur(${blurFor(f)}px)`;m2.style.opacity=Math.pow(f,.4);
+      m1.style.filter=`blur(${blurFor(g)}px)`;m1.style.opacity=Math.pow(g,.4);
+      if(timer<=0){i++;m1.textContent=words[i];phase='hold';timer=cd;}}
+    requestAnimationFrame(loop);}
+  requestAnimationFrame(loop);
+  setTimeout(()=>{if(!started&&!done)finishIntro();},9000);
+  setTimeout(()=>{if(!started)skip();},14000);
+}
+}
+</script>
+</body>
+</html>
